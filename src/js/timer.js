@@ -32,11 +32,11 @@ class Timer {
                 // whether the audio is buffering
                 currentPlayPos = this.player.audio.currentTime;
                 if (!bufferingDetected && currentPlayPos === lastPlayPos && !this.player.audio.paused) {
-                    this.player.container.classList.add('aplayer-loading');
+                    this.player.container.classList.add('zplayer-loading');
                     bufferingDetected = true;
                 }
                 if (bufferingDetected && currentPlayPos > lastPlayPos && !this.player.audio.paused) {
-                    this.player.container.classList.remove('aplayer-loading');
+                    this.player.container.classList.remove('zplayer-loading');
                     bufferingDetected = false;
                 }
                 lastPlayPos = currentPlayPos;

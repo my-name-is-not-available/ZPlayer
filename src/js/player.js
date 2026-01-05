@@ -14,9 +14,9 @@ import List from './list';
 
 const instances = [];
 
-class APlayer {
+class ZPlayer {
     /**
-     * APlayer constructor function
+     * ZPlayer constructor function
      *
      * @param {Object} options - See README
      * @constructor
@@ -27,27 +27,29 @@ class APlayer {
         this.paused = true;
         this.playedPromise = Promise.resolve();
         this.mode = 'normal';
+        this.lrcRafId = null;
+        this.isUpdateLrc = false;
 
         this.randomOrder = utils.randomOrder(this.options.audio.length);
 
-        this.container.classList.add('aplayer');
+        this.container.classList.add('zplayer');
         if (this.options.lrcType && !this.options.fixed) {
-            this.container.classList.add('aplayer-withlrc');
+            this.container.classList.add('zplayer-withlrc');
         }
         if (this.options.audio.length > 1) {
-            this.container.classList.add('aplayer-withlist');
+            this.container.classList.add('zplayer-withlist');
         }
         if (utils.isMobile) {
-            this.container.classList.add('aplayer-mobile');
+            this.container.classList.add('zplayer-mobile');
         }
         this.arrow = this.container.offsetWidth <= 300;
         if (this.arrow) {
-            this.container.classList.add('aplayer-arrow');
+            this.container.classList.add('zplayer-arrow');
         }
 
         // save lrc
         if (this.options.lrcType === 2 || this.options.lrcType === true) {
-            const lrcEle = this.container.getElementsByClassName('aplayer-lrc-content');
+            const lrcEle = this.container.getElementsByClassName('zplayer-lrc-content');
             for (let i = 0; i < lrcEle.length; i++) {
                 if (this.options.audio[i]) {
                     this.options.audio[i].lrc = lrcEle[i].innerHTML;
@@ -62,7 +64,7 @@ class APlayer {
         });
 
         if (this.options.fixed) {
-            this.container.classList.add('aplayer-fixed');
+            this.container.classList.add('zplayer-fixed');
             this.template.body.style.width = this.template.body.offsetWidth - 18 + 'px';
         }
         if (this.options.mini) {
@@ -70,7 +72,7 @@ class APlayer {
             this.template.info.style.display = 'block';
         }
         if (this.template.info.offsetWidth < 200) {
-            this.template.time.classList.add('aplayer-time-narrow');
+            this.template.time.classList.add('zplayer-time-narrow');
         }
 
         if (this.options.lrcType) {
@@ -78,6 +80,7 @@ class APlayer {
                 container: this.template.lrc,
                 async: this.options.lrcType === 3,
                 player: this,
+                wordsLrcEn: this.options.wordsLrcEn,
             });
         }
         this.events = new Events();
@@ -103,6 +106,24 @@ class APlayer {
         instances.push(this);
     }
 
+    updateLrc() {
+        if (!this.isUpdateLrc) {
+            this.lrcRafId = null;
+            return;
+        }
+
+        if (this.disableTimeupdate) {
+            // 如果正在拖拽，暂停更新
+            this.rafId = requestAnimationFrame(this.updateLrc.bind(this));
+            return;
+        }
+
+        // 更新歌词
+        this.lrc && this.lrc.update();
+
+        // 继续下一帧
+        this.rafId = requestAnimationFrame(this.updateLrc.bind(this));
+    }
     initAudio() {
         this.audio = document.createElement('audio');
         this.audio.preload = this.options.preload;
@@ -132,7 +153,6 @@ class APlayer {
         this.on('timeupdate', () => {
             if (!this.disableTimeupdate) {
                 this.bar.set('played', this.audio.currentTime / this.duration, 'width');
-                this.lrc && this.lrc.update();
                 const currentTime = utils.secondToTime(this.audio.currentTime);
                 if (this.template.ptime.innerHTML !== currentTime) {
                     this.template.ptime.innerHTML = currentTime;
@@ -279,8 +299,8 @@ class APlayer {
     setUIPlaying() {
         if (this.paused) {
             this.paused = false;
-            this.template.button.classList.remove('aplayer-play');
-            this.template.button.classList.add('aplayer-pause');
+            this.template.button.classList.remove('zplayer-play');
+            this.template.button.classList.add('zplayer-pause');
             this.template.button.innerHTML = '';
             setTimeout(() => {
                 this.template.button.innerHTML = Icons.pause;
@@ -317,8 +337,8 @@ class APlayer {
         if (!this.paused) {
             this.paused = true;
 
-            this.template.button.classList.remove('aplayer-pause');
-            this.template.button.classList.add('aplayer-play');
+            this.template.button.classList.remove('zplayer-pause');
+            this.template.button.classList.add('zplayer-play');
             this.template.button.innerHTML = '';
             setTimeout(() => {
                 this.template.button.innerHTML = Icons.play;
@@ -326,7 +346,7 @@ class APlayer {
             this.template.skipPlayButton.innerHTML = Icons.play;
         }
 
-        this.container.classList.remove('aplayer-loading');
+        this.container.classList.remove('zplayer-loading');
         this.timer.disable('loading');
     }
 
@@ -380,10 +400,19 @@ class APlayer {
      * toggle between play and pause
      */
     toggle() {
-        if (this.template.button.classList.contains('aplayer-play')) {
+        if (this.template.button.classList.contains('zplayer-play')) {
             this.play();
-        } else if (this.template.button.classList.contains('aplayer-pause')) {
+            if (!this.isUpdateLrc) {
+                this.isUpdateLrc = true;
+                this.lrcRafId = requestAnimationFrame(this.updateLrc.bind(this));
+            }
+        } else if (this.template.button.classList.contains('zplayer-pause')) {
             this.pause();
+            this.isUpdateLrc = false;
+            if (this.lrcRafId !== null) {
+                cancelAnimationFrame(this.lrcRafId);
+                this.lrcRafId = null;
+            }
         }
     }
 
@@ -417,9 +446,9 @@ class APlayer {
     setMode(mode = 'normal') {
         this.mode = mode;
         if (mode === 'mini') {
-            this.container.classList.add('aplayer-narrow');
+            this.container.classList.add('zplayer-narrow');
         } else if (mode === 'normal') {
-            this.container.classList.remove('aplayer-narrow');
+            this.container.classList.remove('zplayer-narrow');
         }
     }
 
@@ -488,4 +517,4 @@ class APlayer {
     }
 }
 
-export default APlayer;
+export default ZPlayer;

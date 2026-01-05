@@ -1,9 +1,9 @@
 {
-    "name": "aplayer",
+    "name": "zplayer",
     "version": "1.10.1",
     "description": "Wow, such a beautiful html5 music player",
-    "main": "dist/APlayer.min.js",
-    "style": "dist/APlayer.min.css",
+    "main": "dist/ZPlayer.min.js",
+    "style": "dist/ZPlayer.min.css",
     "scripts": {
         "start": "npm run dev",
         "build": "cross-env NODE_ENV=production webpack --config webpack/prod.config.js --progress --display-error-details --colors",
@@ -17,7 +17,7 @@
         "dist"
     ],
     "repository": {
-        "url": "git+https://github.com/DIYgod/APlayer.git",
+        "url": "git+https://cnb.cool/Zecrimp/ZPlayer",
         "type": "git"
     },
     "keywords": [
@@ -31,9 +31,9 @@
     "author": "DIYgod",
     "license": "MIT",
     "bugs": {
-        "url": "https://github.com/DIYgod/APlayer/issues"
+        "url": "https://cnb.cool/Zecrimp/ZPlayer/issues"
     },
-    "homepage": "https://github.com/DIYgod/APlayer#readme",
+    "homepage": "https://cnb.cool/Zecrimp/ZPlayer#readme",
     "devDependencies": {
         "@babel/core": "^7.6.0",
         "@babel/preset-env": "^7.4.5",
@@ -55,7 +55,6 @@
         "file-loader": "^6.0.0",
         "git-revision-webpack-plugin": "^3.0.3",
         "mini-css-extract-plugin": "1.3.0",
-        "node-sass": "^5.0.0",
         "postcss-loader": "^3.0.0",
         "prettier": "^2.0.1",
         "prettier-check": "^2.0.0",
@@ -75,6 +74,7 @@
     "dependencies": {
         "balloon-css": "^1.0.3",
         "promise-polyfill": "8.2.0",
+        "sass": "^1.97.1",
         "smoothscroll": "0.4.0"
     }
 }

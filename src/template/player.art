@@ -1,69 +1,69 @@
 {{ if !options.fixed }}
-<div class="aplayer-body">
-    <div class="aplayer-pic" style="{{ if cover  }}background-image: url(&quot;{{ cover }}&quot;);{{ /if }}background-color: {{ options.theme }};">
-        <div class="aplayer-button aplayer-play">{{@ icons.play }}</div>
+<div class="zplayer-body">
+    <div class="zplayer-pic" style="{{ if cover  }}background-image: url(&quot;{{ cover }}&quot;);{{ /if }}background-color: {{ options.theme }};">
+        <div class="zplayer-button zplayer-play">{{@ icons.play }}</div>
     </div>
-    <div class="aplayer-info">
-        <div class="aplayer-music">
-            <span class="aplayer-title">No audio</span>
-            <span class="aplayer-author"></span>
+    <div class="zplayer-info">
+        <div class="zplayer-music">
+            <span class="zplayer-title">No audio</span>
+            <span class="zplayer-author"></span>
         </div>
-        <div class="aplayer-lrc">
-            <div class="aplayer-lrc-contents" style="transform: translateY(0); -webkit-transform: translateY(0);"></div>
+        <div class="zplayer-lrc">
+            <div class="zplayer-lrc-contents" style="transform: translateY(0); -webkit-transform: translateY(0);"></div>
         </div>
-        <div class="aplayer-controller">
-            <div class="aplayer-bar-wrap">
-                <div class="aplayer-bar">
-                    <div class="aplayer-loaded" style="width: 0"></div>
-                    <div class="aplayer-played" style="width: 0; background: {{ options.theme }};">
-                        <span class="aplayer-thumb" style="background: {{ options.theme }};">
-                            <span class="aplayer-loading-icon">{{@ icons.loading }}</span>
+        <div class="zplayer-controller">
+            <div class="zplayer-bar-wrap">
+                <div class="zplayer-bar">
+                    <div class="zplayer-loaded" style="width: 0"></div>
+                    <div class="zplayer-played" style="width: 0; background: {{ options.theme }};">
+                        <span class="zplayer-thumb" style="background: {{ options.theme }};">
+                            <span class="zplayer-loading-icon">{{@ icons.loading }}</span>
                         </span>
                     </div>
                 </div>
             </div>
-            <div class="aplayer-time">
-                <span class="aplayer-time-inner">
-                    <span class="aplayer-ptime">00:00</span> / <span class="aplayer-dtime">00:00</span>
+            <div class="zplayer-time">
+                <span class="zplayer-time-inner">
+                    <span class="zplayer-ptime">00:00</span> / <span class="zplayer-dtime">00:00</span>
                 </span>
-                <span class="aplayer-icon aplayer-icon-back">
+                <span class="zplayer-icon zplayer-icon-back">
                     {{@ icons.skip }}
                 </span>
-                <span class="aplayer-icon aplayer-icon-play">
+                <span class="zplayer-icon zplayer-icon-play">
                     {{@ icons.play }}
                 </span>
-                <span class="aplayer-icon aplayer-icon-forward">
+                <span class="zplayer-icon zplayer-icon-forward">
                     {{@ icons.skip }}
                 </span>
-                <div class="aplayer-volume-wrap">
-                    <button type="button" class="aplayer-icon aplayer-icon-volume-down">
+                <div class="zplayer-volume-wrap">
+                    <button type="button" class="zplayer-icon zplayer-icon-volume-down">
                         {{@ icons.volumeDown }}
                     </button>
-                    <div class="aplayer-volume-bar-wrap">
-                        <div class="aplayer-volume-bar">
-                            <div class="aplayer-volume" style="height: 80%; background: {{ options.theme }};"></div>
+                    <div class="zplayer-volume-bar-wrap">
+                        <div class="zplayer-volume-bar">
+                            <div class="zplayer-volume" style="height: 80%; background: {{ options.theme }};"></div>
                         </div>
                     </div>
                 </div>
-                <button type="button" class="aplayer-icon aplayer-icon-order">
+                <button type="button" class="zplayer-icon zplayer-icon-order">
                     {{ if options.order === 'list' }}{{@ icons.orderList }}{{ else if options.order === 'random' }}{{@ icons.orderRandom }}{{ /if }}
                 </button>
-                <button type="button" class="aplayer-icon aplayer-icon-loop">
+                <button type="button" class="zplayer-icon zplayer-icon-loop">
                     {{ if options.loop === 'one' }}{{@ icons.loopOne }}{{ else if options.loop === 'all' }}{{@ icons.loopAll }}{{ else if options.loop === 'none' }}{{@ icons.loopNone }}{{ /if }}
                 </button>
-                <button type="button" class="aplayer-icon aplayer-icon-menu">
+                <button type="button" class="zplayer-icon zplayer-icon-menu">
                     {{@ icons.menu }}
                 </button>
-                <button type="button" class="aplayer-icon aplayer-icon-lrc">
+                <button type="button" class="zplayer-icon zplayer-icon-lrc">
                     {{@ icons.lrc }}
                 </button>
             </div>
         </div>
     </div>
-    <div class="aplayer-notice"></div>
-    <div class="aplayer-miniswitcher"><button class="aplayer-icon">{{@ icons.right }}</button></div>
+    <div class="zplayer-notice"></div>
+    <div class="zplayer-miniswitcher"><button class="zplayer-icon">{{@ icons.right }}</button></div>
 </div>
-<ol class="aplayer-list{{ if options.listFolded }} aplayer-list-hide{{ /if }}">
+<ol class="zplayer-list{{ if options.listFolded }} zplayer-list-hide{{ /if }}">
     {{ include './list-item.art' getObject({
         theme: options.theme,
         audio: options.audio,
@@ -71,75 +71,75 @@
     }) }}
 </ol>
 {{ else }}
-<ol class="aplayer-list{{ if options.listFolded }} aplayer-list-hide{{ /if }}">
+<ol class="zplayer-list{{ if options.listFolded }} zplayer-list-hide{{ /if }}">
     {{ include './list-item.art' getObject({
         theme: options.theme,
         audio: options.audio,
         index: 1
     }) }}
 </ol>
-<div class="aplayer-body">
-    <div class="aplayer-pic" style="{{ if cover  }}background-image: url(&quot;{{ cover }}&quot;);{{ /if }}background-color: {{ options.theme }};">
-        <div class="aplayer-button aplayer-play">{{@ icons.play }}</div>
+<div class="zplayer-body">
+    <div class="zplayer-pic" style="{{ if cover  }}background-image: url(&quot;{{ cover }}&quot;);{{ /if }}background-color: {{ options.theme }};">
+        <div class="zplayer-button zplayer-play">{{@ icons.play }}</div>
     </div>
-    <div class="aplayer-info" style="display: none;">
-        <div class="aplayer-music">
-            <span class="aplayer-title">No audio</span>
-            <span class="aplayer-author"></span>
+    <div class="zplayer-info" style="display: none;">
+        <div class="zplayer-music">
+            <span class="zplayer-title">No audio</span>
+            <span class="zplayer-author"></span>
         </div>
-        <div class="aplayer-controller">
-            <div class="aplayer-bar-wrap">
-                <div class="aplayer-bar">
-                    <div class="aplayer-loaded" style="width: 0"></div>
-                    <div class="aplayer-played" style="width: 0; background: {{ options.theme }};">
-                        <span class="aplayer-thumb" style="background: {{ options.theme }};">
-                            <span class="aplayer-loading-icon">{{@ icons.loading }}</span>
+        <div class="zplayer-controller">
+            <div class="zplayer-bar-wrap">
+                <div class="zplayer-bar">
+                    <div class="zplayer-loaded" style="width: 0"></div>
+                    <div class="zplayer-played" style="width: 0; background: {{ options.theme }};">
+                        <span class="zplayer-thumb" style="background: {{ options.theme }};">
+                            <span class="zplayer-loading-icon">{{@ icons.loading }}</span>
                         </span>
                     </div>
                 </div>
             </div>
-            <div class="aplayer-time">
-                <span class="aplayer-time-inner">
-                    <span class="aplayer-ptime">00:00</span> / <span class="aplayer-dtime">00:00</span>
+            <div class="zplayer-time">
+                <span class="zplayer-time-inner">
+                    <span class="zplayer-ptime">00:00</span> / <span class="zplayer-dtime">00:00</span>
                 </span>
-                <span class="aplayer-icon aplayer-icon-back">
+                <span class="zplayer-icon zplayer-icon-back">
                     {{@ icons.skip }}
                 </span>
-                <span class="aplayer-icon aplayer-icon-play">
+                <span class="zplayer-icon zplayer-icon-play">
                     {{@ icons.play }}
                 </span>
-                <span class="aplayer-icon aplayer-icon-forward">
+                <span class="zplayer-icon zplayer-icon-forward">
                     {{@ icons.skip }}
                 </span>
-                <div class="aplayer-volume-wrap">
-                    <button type="button" class="aplayer-icon aplayer-icon-volume-down">
+                <div class="zplayer-volume-wrap">
+                    <button type="button" class="zplayer-icon zplayer-icon-volume-down">
                         {{@ icons.volumeDown }}
                     </button>
-                    <div class="aplayer-volume-bar-wrap">
-                        <div class="aplayer-volume-bar">
-                            <div class="aplayer-volume" style="height: 80%; background: {{ options.theme }};"></div>
+                    <div class="zplayer-volume-bar-wrap">
+                        <div class="zplayer-volume-bar">
+                            <div class="zplayer-volume" style="height: 80%; background: {{ options.theme }};"></div>
                         </div>
                     </div>
                 </div>
-                <button type="button" class="aplayer-icon aplayer-icon-order">
+                <button type="button" class="zplayer-icon zplayer-icon-order">
                     {{ if options.order === 'list' }}{{@ icons.orderList }}{{ else if options.order === 'random' }}{{@ icons.orderRandom }}{{ /if }}
                 </button>
-                <button type="button" class="aplayer-icon aplayer-icon-loop">
+                <button type="button" class="zplayer-icon zplayer-icon-loop">
                     {{ if options.loop === 'one' }}{{@ icons.loopOne }}{{ else if options.loop === 'all' }}{{@ icons.loopAll }}{{ else if options.loop === 'none' }}{{@ icons.loopNone }}{{ /if }}
                 </button>
-                <button type="button" class="aplayer-icon aplayer-icon-menu">
+                <button type="button" class="zplayer-icon zplayer-icon-menu">
                     {{@ icons.menu }}
                 </button>
-                <button type="button" class="aplayer-icon aplayer-icon-lrc">
+                <button type="button" class="zplayer-icon zplayer-icon-lrc">
                     {{@ icons.lrc }}
                 </button>
             </div>
         </div>
     </div>
-    <div class="aplayer-notice"></div>
-    <div class="aplayer-miniswitcher"><button class="aplayer-icon">{{@ icons.right }}</button></div>
+    <div class="zplayer-notice"></div>
+    <div class="zplayer-miniswitcher"><button class="zplayer-icon">{{@ icons.right }}</button></div>
 </div>
-<div class="aplayer-lrc">
-    <div class="aplayer-lrc-contents" style="transform: translateY(0); -webkit-transform: translateY(0);"></div>
+<div class="zplayer-lrc">
+    <div class="zplayer-lrc-contents" style="transform: translateY(0); -webkit-transform: translateY(0);"></div>
 </div>
 {{/if}}

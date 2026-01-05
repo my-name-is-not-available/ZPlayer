@@ -11,7 +11,7 @@ module.exports = {
     devtool: 'cheap-module-source-map',
 
     entry: {
-        APlayer: './src/js/index.js',
+        ZPlayer: './src/js/index.js',
     },
 
     output: {
@@ -82,6 +82,8 @@ module.exports = {
     },
 
     devServer: {
+        host: '0.0.0.0',
+        allowedHosts: ['.cnb.run'],
         compress: true,
         contentBase: path.resolve(__dirname, '..', 'demo'),
         clientLogLevel: 'none',

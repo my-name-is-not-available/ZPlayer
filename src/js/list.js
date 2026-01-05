@@ -21,7 +21,7 @@ class List {
             } else {
                 target = e.target.parentElement;
             }
-            const audioIndex = parseInt(target.getElementsByClassName('aplayer-list-index')[0].innerHTML) - 1;
+            const audioIndex = parseInt(target.getElementsByClassName('zplayer-list-index')[0].innerHTML) - 1;
             if (audioIndex !== this.index) {
                 this.switch(audioIndex);
                 this.player.play();
@@ -83,11 +83,11 @@ class List {
         this.audios = this.audios.concat(audios);
 
         if (wasSingle && this.audios.length > 1) {
-            this.player.container.classList.add('aplayer-withlist');
+            this.player.container.classList.add('zplayer-withlist');
         }
 
         this.player.randomOrder = utils.randomOrder(this.audios.length);
-        this.player.template.listCurs = this.player.container.querySelectorAll('.aplayer-list-cur');
+        this.player.template.listCurs = this.player.container.querySelectorAll('.zplayer-list-cur');
 
         this.player.template.listCurs[this.audios.length - 1].style.backgroundColor = audios.theme || this.player.options.theme;
 
@@ -106,7 +106,7 @@ class List {
         });
         if (this.audios[index]) {
             if (this.audios.length > 1) {
-                const list = this.player.container.querySelectorAll('.aplayer-list li');
+                const list = this.player.container.querySelectorAll('.zplayer-list li');
                 list[index].remove();
 
                 this.audios.splice(index, 1);
@@ -124,13 +124,13 @@ class List {
                 }
 
                 for (let i = index; i < list.length; i++) {
-                    list[i].getElementsByClassName('aplayer-list-index')[0].textContent = i;
+                    list[i].getElementsByClassName('zplayer-list-index')[0].textContent = i;
                 }
                 if (this.audios.length === 1) {
-                    this.player.container.classList.remove('aplayer-withlist');
+                    this.player.container.classList.remove('zplayer-withlist');
                 }
 
-                this.player.template.listCurs = this.player.container.querySelectorAll('.aplayer-list-cur');
+                this.player.template.listCurs = this.player.container.querySelectorAll('.zplayer-list-cur');
             } else {
                 this.clear();
             }
@@ -153,11 +153,11 @@ class List {
             this.player.template.title.innerHTML = audio.name;
             this.player.template.author.innerHTML = audio.artist ? ' - ' + audio.artist : '';
 
-            const light = this.player.container.getElementsByClassName('aplayer-list-light')[0];
+            const light = this.player.container.getElementsByClassName('zplayer-list-light')[0];
             if (light) {
-                light.classList.remove('aplayer-list-light');
+                light.classList.remove('zplayer-list-light');
             }
-            this.player.container.querySelectorAll('.aplayer-list li')[this.index].classList.add('aplayer-list-light');
+            this.player.container.querySelectorAll('.zplayer-list li')[this.index].classList.add('zplayer-list-light');
 
             smoothScroll(this.index * 33, 500, null, this.player.template.list);
 
@@ -177,7 +177,7 @@ class List {
     clear() {
         this.player.events.trigger('listclear');
         this.index = 0;
-        this.player.container.classList.remove('aplayer-withlist');
+        this.player.container.classList.remove('zplayer-withlist');
         this.player.pause();
         this.audios = [];
         this.player.lrc && this.player.lrc.clear();

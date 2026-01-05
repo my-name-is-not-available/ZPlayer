@@ -6,11 +6,12 @@ const ap1 = new APlayer({
     mutex: true,
     preload: 'metadata',
     audio: [{
-        name: '光るなら',
-        artist: 'Goose house',
-        url: 'https://cn-south-17-aplayer-46154810.oss.dogecdn.com/hikarunara.mp3',
-        cover: 'https://cn-south-17-aplayer-46154810.oss.dogecdn.com/hikarunara.jpg',
-        theme: '#ebd0c2'
+        name: '心如止水',
+        artist: 'Ice Paper',
+        url: 'https://zet-music.s3.bitiful.net/1.mp3',
+        cover: 'https://zet-music.s3.bitiful.net/1.jpg',
+        lrc: 'https://zet-music.s3.bitiful.net/1.lrc',
+        theme: '#66cdbe'
     }]
 });
 ap1.on('play', function () {
@@ -42,12 +43,12 @@ const ap2 = new APlayer({
     lrcType: false,
     mutex: true,
     audio: [{
-        name: '光るなら',
-        artist: 'Goose house',
-        url: 'https://cn-south-17-aplayer-46154810.oss.dogecdn.com/hikarunara.mp3',
-        cover: 'https://cn-south-17-aplayer-46154810.oss.dogecdn.com/hikarunara.jpg',
-        lrc: 'https://cn-south-17-aplayer-46154810.oss.dogecdn.com/hikarunara.lrc',
-        theme: '#ebd0c2'
+        name: '心如止水',
+        artist: 'Ice Paper',
+        url: 'https://zet-music.s3.bitiful.net/1.mp3',
+        cover: 'https://zet-music.s3.bitiful.net/1.jpg',
+        lrc: 'https://zet-music.s3.bitiful.net/1.lrc',
+        theme: '#66cdbe'
     }]
 });
 
@@ -58,12 +59,12 @@ const ap3 = new APlayer({
     lrcType: 3,
     mutex: true,
     audio: [{
-        name: '光るなら',
-        artist: 'Goose house',
-        url: 'https://cn-south-17-aplayer-46154810.oss.dogecdn.com/hikarunara.mp3',
-        cover: 'https://cn-south-17-aplayer-46154810.oss.dogecdn.com/hikarunara.jpg',
-        lrc: 'https://cn-south-17-aplayer-46154810.oss.dogecdn.com/hikarunara.lrc',
-        theme: '#ebd0c2'
+        name: '心如止水',
+        artist: 'Ice Paper',
+        url: 'https://zet-music.s3.bitiful.net/1.mp3',
+        cover: 'https://zet-music.s3.bitiful.net/1.jpg',
+        lrc: 'https://zet-music.s3.bitiful.net/1.lrc',
+        theme: '#66cdbe'
     }]
 });
 
@@ -208,7 +209,7 @@ const ap8 = new APlayer({
     fixed: true,
 });
 $.ajax({
-    url: 'https://api.i-meto.com/meting/api?server=netease&type=playlist&id=35798529',
+    url: 'https://meting.robnot.us.kg/meting/?type=playlist&id=9610937929',
     success: function (list) {
         ap8.list.add(JSON.parse(list));
     }

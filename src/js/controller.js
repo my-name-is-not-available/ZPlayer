@@ -71,7 +71,7 @@ class Controller {
         };
 
         const thumbUp = (e) => {
-            this.player.template.volumeBarWrap.classList.remove('aplayer-volume-bar-wrap-active');
+            this.player.template.volumeBarWrap.classList.remove('zplayer-volume-bar-wrap-active');
             document.removeEventListener(utils.nameMap.dragEnd, thumbUp);
             document.removeEventListener(utils.nameMap.dragMove, thumbMove);
             let percentage = 1 - ((e.clientY || e.changedTouches[0].clientY) - this.player.template.volumeBar.getBoundingClientRect().top) / this.player.template.volumeBar.clientHeight;
@@ -81,7 +81,7 @@ class Controller {
         };
 
         this.player.template.volumeBarWrap.addEventListener(utils.nameMap.dragStart, () => {
-            this.player.template.volumeBarWrap.classList.add('aplayer-volume-bar-wrap-active');
+            this.player.template.volumeBarWrap.classList.add('zplayer-volume-bar-wrap-active');
             document.addEventListener(utils.nameMap.dragMove, thumbMove);
             document.addEventListener(utils.nameMap.dragEnd, thumbUp);
         });
@@ -150,11 +150,11 @@ class Controller {
 
     initLrcButton() {
         this.player.template.lrcButton.addEventListener('click', () => {
-            if (this.player.template.lrcButton.classList.contains('aplayer-icon-lrc-inactivity')) {
-                this.player.template.lrcButton.classList.remove('aplayer-icon-lrc-inactivity');
+            if (this.player.template.lrcButton.classList.contains('zplayer-icon-lrc-inactivity')) {
+                this.player.template.lrcButton.classList.remove('zplayer-icon-lrc-inactivity');
                 this.player.lrc && this.player.lrc.show();
             } else {
-                this.player.template.lrcButton.classList.add('aplayer-icon-lrc-inactivity');
+                this.player.template.lrcButton.classList.add('zplayer-icon-lrc-inactivity');
                 this.player.lrc && this.player.lrc.hide();
             }
         });

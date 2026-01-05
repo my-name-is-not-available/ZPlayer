@@ -4,6 +4,7 @@ const GitRevisionPlugin = require('git-revision-webpack-plugin');
 const gitRevisionPlugin = new GitRevisionPlugin();
 const autoprefixer = require('autoprefixer');
 const cssnano = require('cssnano');
+const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
 module.exports = {
     mode: 'production',
@@ -13,7 +14,7 @@ module.exports = {
     devtool: 'source-map',
 
     entry: {
-        APlayer: './src/js/index.js',
+        ZPlayer: './src/js/index.js',
     },
 
     output: {
@@ -50,7 +51,7 @@ module.exports = {
             {
                 test: /\.scss$/,
                 use: [
-                    'style-loader',
+                    MiniCssExtractPlugin.loader,
                     {
                         loader: 'css-loader',
                         options: {
@@ -88,6 +89,9 @@ module.exports = {
         new webpack.DefinePlugin({
             APLAYER_VERSION: `"${require('../package.json').version}"`,
             GIT_HASH: JSON.stringify(gitRevisionPlugin.version()),
+        }),
+        new MiniCssExtractPlugin({
+            filename: '[name].min.css',
         }),
     ],
 

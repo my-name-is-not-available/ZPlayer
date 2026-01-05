@@ -5,41 +5,61 @@ class Lrc {
         this.container = options.container;
         this.async = options.async;
         this.player = options.player;
+        this.wordsLrcEn = options.wordsLrcEn;
         this.parsed = [];
         this.index = 0;
+        this.indexWords = 0;
         this.current = [];
     }
 
     show() {
         this.player.events.trigger('lrcshow');
-        this.player.template.lrcWrap.classList.remove('aplayer-lrc-hide');
+        this.player.template.lrcWrap.classList.remove('zplayer-lrc-hide');
     }
 
     hide() {
         this.player.events.trigger('lrchide');
-        this.player.template.lrcWrap.classList.add('aplayer-lrc-hide');
+        this.player.template.lrcWrap.classList.add('zplayer-lrc-hide');
     }
 
     toggle() {
-        if (this.player.template.lrcWrap.classList.contains('aplayer-lrc-hide')) {
+        if (this.player.template.lrcWrap.classList.contains('zplayer-lrc-hide')) {
             this.show();
         } else {
             this.hide();
         }
     }
 
+    /**
+     * 根据当前播放时间更新歌词高亮和滚动位置
+     * @param {number} currentTime - 音频当前播放时间（单位：秒）
+     */
     update(currentTime = this.player.audio.currentTime) {
-        if (this.index > this.current.length - 1 || currentTime < this.current[this.index][0] || (!this.current[this.index + 1] || currentTime >= this.current[this.index + 1][0])) {
-            for (let i = 0; i < this.current.length; i++) {
-                if (currentTime >= this.current[i][0] && (!this.current[i + 1] || currentTime < this.current[i + 1][0])) {
-                    this.index = i;
-                    this.container.style.transform = `translateY(${-this.index * 16}px)`;
-                    this.container.style.webkitTransform = `translateY(${-this.index * 16}px)`;
-                    this.container.getElementsByClassName('aplayer-lrc-current')[0].classList.remove('aplayer-lrc-current');
-                    this.container.getElementsByTagName('p')[i].classList.add('aplayer-lrc-current');
-                }
+        this.current.forEach((item, index) => {
+            if (currentTime >= item[0]) {
+                this.index = index;
             }
-        }
+        });
+
+        const allDomLines = this.container.querySelectorAll('.zplayer-lrc-line');
+        allDomLines.forEach((line, idx) => {
+            const isActive = (idx === this.index);
+            line.classList.toggle('zplayer-lrc-current', isActive);
+
+            const domWords = line.querySelectorAll('.zplayer-lrc-word');
+            domWords.forEach(word => {
+                const wTime = parseFloat(word.dataset.time);
+                if (currentTime >= wTime) {
+                    word.classList.add('zplayer-lrc-current-word');
+                } else {
+                    word.classList.remove('zplayer-lrc-current-word');
+                }
+            });
+        });
+
+        // 滚动歌词容器，使当前歌词居中或对齐（每行高度假设为 16px）
+        this.container.style.transform = `translateY(${-this.index * 16}px)`;
+        this.container.style.webkitTransform = `translateY(${-this.index * 16}px)`;
     }
 
     switch(index) {
@@ -48,10 +68,12 @@ class Lrc {
                 if (this.player.list.audios[index].lrc) {
                     this.parsed[index] = this.parse(this.player.list.audios[index].lrc);
                 } else {
-                    this.parsed[index] = [['00:00', 'Not available']];
+                    this.parsed[index] = [[0, [[0, 'Not available']]]];
+                    // this.parsed[index] = [['00:00', 'Not available']];
                 }
             } else {
-                this.parsed[index] = [['00:00', 'Loading']];
+                this.parsed[index] = [[0, [[0, 'Loading']]]];
+                // this.parsed[index] = [['00:00', 'Loading']];
                 const xhr = new XMLHttpRequest();
                 xhr.onreadystatechange = () => {
                     if (index === this.player.list.index && xhr.readyState === 4) {
@@ -59,7 +81,8 @@ class Lrc {
                             this.parsed[index] = this.parse(xhr.responseText);
                         } else {
                             this.player.notice(`LRC file request fails: status ${xhr.status}`);
-                            this.parsed[index] = [['00:00', 'Not available']];
+                            this.parsed[index] = [[0, [[0, 'Not available']]]];
+                            // this.parsed[index] = [['00:00', 'Not available']];
                         }
                         this.container.innerHTML = tplLrc({
                             lyrics: this.parsed[index],
@@ -82,52 +105,143 @@ class Lrc {
     }
 
     /**
-     * Parse lrc, suppose multiple time tag
+     * 解析 LRC 歌词字符串，支持多个时间标签（包括同一行多个 [mm:ss.xx] 格式的时间标签）
      *
-     * @param {String} lrc_s - Format:
-     * [mm:ss]lyric
-     * [mm:ss.xx]lyric
-     * [mm:ss.xxx]lyric
-     * [mm:ss.xx][mm:ss.xx][mm:ss.xx]lyric
-     * [mm:ss.xx]<mm:ss.xx>lyric
+     * @param {String} lrc_s - LRC 歌词字符串，格式示例如下：
+     *   [mm:ss]歌词内容
+     *   [mm:ss.xx]歌词内容
+     *   [mm:ss.xxx]歌词内容
+     *   [mm:ss.xx][mm:ss.xx]歌词内容[mm:ss.xx]歌词内容
+     *   [mm:ss.xx]<mm:ss.xx>歌词内容
      *
-     * @return {String} [[time, text], [time, text], [time, text], ...]
+     * @return {Array} [[time,[[time,text], ...]], ...]
      */
     parse(lrc_s) {
-        if (lrc_s) {
-            lrc_s = lrc_s.replace(/([^\]^\n])\[/g, (match, p1) => p1 + '\n[');
-            const lyric = lrc_s.split('\n');
-            let lrc = [];
-            const lyricLen = lyric.length;
-            for (let i = 0; i < lyricLen; i++) {
-                // match lrc time
-                const lrcTimes = lyric[i].match(/\[(\d{2}):(\d{2})(\.(\d{2,3}))?]/g);
-                // match lrc text
-                const lrcText = lyric[i]
-                    .replace(/.*\[(\d{2}):(\d{2})(\.(\d{2,3}))?]/g, '')
-                    .replace(/<(\d{2}):(\d{2})(\.(\d{2,3}))?>/g, '')
-                    .replace(/^\s+|\s+$/g, '');
+        const wordsLrcEn = this.wordsLrcEn ?? true;
 
-                if (lrcTimes) {
-                    // handle multiple time tag
-                    const timeLen = lrcTimes.length;
-                    for (let j = 0; j < timeLen; j++) {
-                        const oneTime = /\[(\d{2}):(\d{2})(\.(\d{2,3}))?]/.exec(lrcTimes[j]);
-                        const min2sec = oneTime[1] * 60;
-                        const sec2sec = parseInt(oneTime[2]);
-                        const msec2sec = oneTime[4] ? parseInt(oneTime[4]) / ((oneTime[4] + '').length === 2 ? 100 : 1000) : 0;
+        // 如果输入为空，返回空数组
+        if (!lrc_s) {return [];}
+
+        // 在没有换行符的情况下，将连续的多个时间标签拆分成多行（在非 ] 和 \n 的字符后遇到 [ 时插入换行）
+        // 例如："[01:02]abc[01:03]def" → "[01:02]abc\n[01:03]def"
+        lrc_s = lrc_s.replace(/([^\]\n])\[/g, (match, p1) => p1 + '\n[');
+
+        // 按换行符分割成每一行歌词
+        const lyric = lrc_s.split('\n');
+        const lrc = []; // 用于存储最终解析结果：[[time, text], ...]
+        // 遍历每一行
+        for (let i = 0; i < lyric.length; i++) {
+            // 使用正则匹配当前行中所有 [mm:ss.xx] 格式的时间标签
+            const lrcTimes = lyric[i].match(/\[(\d{2}):(\d{2})(\.(\d{2,3}))?]/g);
+
+            // 检测当前行是否为歌词
+            if (lrcTimes) {
+                // 检测是否为逐字
+                if (lyric[i].match(/<(\d{2}):(\d{2})(\.(\d{2,3}))?>/g)) {
+                    // 过滤 [mm:ss.xx] 格式的时间标签
+                    let lrcLine = lyric[i]
+                        .replace(/.*\[(\d{2}):(\d{2})(\.(\d{2,3}))?]/g, '') // 去掉所有 [...] 时间标签（保留后面的文字）
+                        .replace(/<(\d{2}):(\d{2})(\.(\d{2,3}))?>$/g, '')           // 去除末尾多余的 <> 标签
+                        .replace(/^\s+|\s+$/g, '');                         // 去除开头和结尾的空白字符
+
+                    // 转化为数组
+                    lrcLine = lrcLine.replace(/([^>\n])</g, (match, p1) => p1 + '\n<');
+                    const lyricWords = lrcLine.split('\n');
+
+                    // 匹配 <mm:ss.xx> 格式的时间标签
+                    const lrcTimes2 = lrcLine.match(/<(\d{2}):(\d{2})(\.(\d{2,3}))?>/g);
+                    let lrcLineArr = [];
+                    // 处理同一行中的多个时间标签
+                    for (let j = 0; j < lrcTimes2.length; j++) {
+                        if (!lyricWords[j]) {
+                            continue;
+                        }
+                        const lrcText = lyricWords[j]
+                            .replace(/<(\d{2}):(\d{2})(\.(\d{2,3}))?>/g, '');
+                        // 对每个时间标签进行解析
+                        const oneTime = /<(\d{2}):(\d{2})(\.(\d{2,3}))?>/.exec(lrcTimes2[j]);
+
+                        // 分别提取分钟、秒、毫秒部分
+                        const min2sec = oneTime[1] * 60;                     // 分钟转为秒
+                        const sec2sec = parseInt(oneTime[2]);               // 秒数
+                        // 毫秒部分：如果存在，根据位数判断是百分之一秒（2位）还是千分之一秒（3位）
+                        const msec2sec = oneTime[4]
+                            ? parseInt(oneTime[4]) / ((oneTime[4] + '').length === 2 ? 100 : 1000)
+                            : 0;
+
+                        // 计算总时间（单位：秒，带小数）
                         const lrcTime = min2sec + sec2sec + msec2sec;
-                        lrc.push([lrcTime, lrcText]);
+
+                        // 将 [时间, 歌词] 加入结果数组
+                        lrcLineArr.push([lrcTime, lrcText]);
                     }
+                    // 处理英文真逐字
+                    if (wordsLrcEn) {
+                        const lrcLineArr2 = [];
+                        for (let i = 0; i < lrcLineArr.length; i++) {
+                            if (lrcLineArr[i][1].length > 1) {
+                                if (lrcLineArr[i + 1]) {
+                                    const startTime = lrcLineArr[i][0];
+                                    const endTime = lrcLineArr[i + 1][0];
+                                    const avgTime = (endTime - startTime) / lrcLineArr[i][1].length;
+                                    for (let j = 0; j < lrcLineArr[i][1].length; j++) {
+                                        // 去除小数
+                                        const time = startTime + avgTime * j;
+                                        if (lrcLineArr[i][1][j] === " ") {
+                                            lrcLineArr2.push([Math.trunc(time * 1000) / 1000, "\u00A0"]);
+                                        } else {
+                                            lrcLineArr2.push([Math.trunc(time * 1000) / 1000, lrcLineArr[i][1][j]]);
+                                        }
+                                    }
+                                } else {
+                                    const avgTime = 0.01;
+                                    for (let j = 0; j < lrcLineArr[i][1].length; j++) {
+                                        if (lrcLineArr[i][1][j] === " ") {
+                                            lrcLineArr2.push([lrcLineArr[i][0] + avgTime * j, "\u00A0"]);
+                                        } else {
+                                            lrcLineArr2.push([lrcLineArr[i][0] + avgTime * j, lrcLineArr[i][1][j]]);
+                                        }
+                                    }
+                                }
+                            } else {
+                                lrcLineArr2.push(lrcLineArr[i]);
+                            }
+                        }
+                        lrcLineArr = lrcLineArr2;
+                    }
+                    lrc.push([lrcLineArr[0][0], lrcLineArr]);
+                } else {
+                    const lrcText = lyric[i]
+                        .replace(/.*\[(\d{2}):(\d{2})(\.(\d{2,3}))?]/g, '') // 去掉所有 [...] 时间标签（保留后面的文字）
+                        .replace(/<(\d{2}):(\d{2})(\.(\d{2,3}))?>/g, '')    // 去掉可能存在的 <...> 时间标签（如某些扩展格式）
+                        .replace(/^\s+|\s+$/g, '');                         // 去除开头和结尾的空白字符
+
+                    // 对每个时间标签进行解析
+                    const oneTime = /\[(\d{2}):(\d{2})(\.(\d{2,3}))?]/.exec(lrcTimes[0]);
+                    // 分别提取分钟、秒、毫秒部分
+                    const min2sec = oneTime[1] * 60;                     // 分钟转为秒
+                    const sec2sec = parseInt(oneTime[2]);               // 秒数
+                    // 毫秒部分：如果存在，根据位数判断是百分之一秒（2位）还是千分之一秒（3位）
+                    const msec2sec = oneTime[4]
+                        ? parseInt(oneTime[4]) / ((oneTime[4] + '').length === 2 ? 100 : 1000)
+                        : 0;
+
+                    // 计算总时间（单位：秒，带小数）
+                    const lrcTime = min2sec + sec2sec + msec2sec;
+
+                    // 将 [时间, 歌词] 加入结果数组
+                    lrc.push([lrcTime, [[lrcTime, lrcText]]]);
                 }
             }
-            // sort by time
-            lrc = lrc.filter((item) => item[1]);
-            lrc.sort((a, b) => a[0] - b[0]);
-            return lrc;
-        } else {
-            return [];
         }
+
+        // 过滤掉歌词文本为空的项（避免空行或无效行）
+        // lrc = lrc.filter((item) => item[1]);
+
+        // 按时间升序排序（确保歌词按播放顺序排列）
+        lrc.sort((a, b) => a[0] - b[0]);
+
+        return lrc;
     }
 
     remove(index) {

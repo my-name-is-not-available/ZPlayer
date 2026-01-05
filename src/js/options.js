@@ -1,7 +1,7 @@
 export default (options) => {
     // default options
     const defaultOption = {
-        container: options.element || document.getElementsByClassName('aplayer')[0],
+        container: options.element || document.getElementsByClassName('zplayer')[0],
         mini: options.narrow || options.fixed || false,
         fixed: false,
         autoplay: false,
@@ -15,7 +15,7 @@ export default (options) => {
         listFolded: options.fixed,
         listMaxHeight: options.listmaxheight || 250,
         audio: options.music || [],
-        storageName: 'aplayer-setting',
+        storageName: 'zplayer-setting',
     };
     for (const defaultKey in defaultOption) {
         if (defaultOption.hasOwnProperty(defaultKey) && !options.hasOwnProperty(defaultKey)) {

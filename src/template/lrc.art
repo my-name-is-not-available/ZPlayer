@@ -1,3 +1,7 @@
-{{each lyrics}}
-    <p{{ if $index === 0 }} class="aplayer-lrc-current"{{ /if }}>{{$value[1]}}</p>
+{{each lyrics as line idx}}
+  <p{{ if idx === 0 }} class="zplayer-lrc-current zplayer-lrc-line"{{ else }} class="zplayer-lrc-line"{{ /if }}>
+    {{each line[1] as word}}
+      <span class="zplayer-lrc-word" data-time="{{word[0]}}">{{word[1]}}</span>
+    {{/each}}
+  </p>
 {{/each}}
