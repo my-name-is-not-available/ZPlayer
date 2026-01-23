@@ -2,15 +2,14 @@
 $:
   vscode:
     - docker:
-        image: docker.cnb.cool/cnbcommon/devenvs/node-dev-env:latest
+        image: docker.cnb.cool/zecrimp/zet-dev-env
       services:
         - vscode
         - docker
       stages:
-        - name: get-pnpm
-          script: npm install pnpm -g
         - name: install
           script: pnpm i
+# .cnb.yml
 main:
   push:
     - imports:
