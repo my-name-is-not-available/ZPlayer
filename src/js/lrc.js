@@ -1,27 +1,53 @@
 import tplLrc from '../template/lrc.art';
 
+/**
+ * Lrc 类 - 歌词显示与同步模块
+ *
+ * 负责歌词的解析、显示和同步滚动，支持：
+ * - 普通歌词（按行同步）
+ * - 逐字歌词（每个字独立高亮）
+ * - 异步加载歌词文件
+ * - 多时间标签解析（同一行多个时间点）
+ */
 class Lrc {
+    /**
+     * 构造函数
+     * @param {Object} options - 配置选项
+     * @param {HTMLElement} options.container - 歌词容器 DOM 元素
+     * @param {Boolean} options.async - 是否异步加载歌词文件
+     * @param {ZPlayer} options.player - 播放器实例
+     * @param {Boolean} options.wordsLrcEn - 是否启用英文逐字歌词
+     */
     constructor(options) {
-        this.container = options.container;
-        this.async = options.async;
-        this.player = options.player;
-        this.wordsLrcEn = options.wordsLrcEn;
-        this.parsed = [];
-        this.index = 0;
-        this.indexWords = 0;
-        this.current = [];
+        this.container = options.container;      // 歌词容器
+        this.async = options.async;            // 是否异步加载
+        this.player = options.player;          // 播放器实例
+        this.wordsLrcEn = options.wordsLrcEn;   // 英文逐字歌词开关
+        this.parsed = [];                      // 解析后的歌词数组（每首歌曲对应一个元素）
+        this.index = 0;                        // 当前高亮的歌词行索引
+        this.indexWords = 0;                   // 当前高亮的字索引（逐字歌词）
+        this.current = [];                     // 当前歌曲的解析结果
     }
 
+    /**
+     * 显示歌词
+     */
     show() {
         this.player.events.trigger('lrcshow');
         this.player.template.lrcWrap.classList.remove('zplayer-lrc-hide');
     }
 
+    /**
+     * 隐藏歌词
+     */
     hide() {
         this.player.events.trigger('lrchide');
         this.player.template.lrcWrap.classList.add('zplayer-lrc-hide');
     }
 
+    /**
+     * 切换歌词的显示/隐藏状态
+     */
     toggle() {
         if (this.player.template.lrcWrap.classList.contains('zplayer-lrc-hide')) {
             this.show();
@@ -62,28 +88,42 @@ class Lrc {
         this.container.style.webkitTransform = `translateY(${-this.index * 16}px)`;
     }
 
+    /**
+     * 切换到指定索引的歌词
+     * 支持同步解析和异步加载两种模式
+     *
+     * @param {Number} index - 歌曲索引
+     */
     switch(index) {
+        // 如果该歌曲的歌词尚未解析
         if (!this.parsed[index]) {
             if (!this.async) {
+                // 同步模式：直接解析歌词字符串
                 if (this.player.list.audios[index].lrc) {
                     this.parsed[index] = this.parse(this.player.list.audios[index].lrc);
                 } else {
+                    // 没有歌词时显示提示
                     this.parsed[index] = [[0, [[0, 'Not available']]]];
-                    // this.parsed[index] = [['00:00', 'Not available']];
                 }
             } else {
+                // 异步模式：通过 XHR 请求歌词文件
+                // 先显示加载状态
                 this.parsed[index] = [[0, [[0, 'Loading']]]];
-                // this.parsed[index] = [['00:00', 'Loading']];
+
                 const xhr = new XMLHttpRequest();
                 xhr.onreadystatechange = () => {
+                    // 请求完成且仍然是当前歌曲
                     if (index === this.player.list.index && xhr.readyState === 4) {
                         if ((xhr.status >= 200 && xhr.status < 300) || xhr.status === 304) {
+                            // 请求成功，解析歌词
                             this.parsed[index] = this.parse(xhr.responseText);
                         } else {
+                            // 请求失败，显示错误提示
                             this.player.notice(`LRC file request fails: status ${xhr.status}`);
                             this.parsed[index] = [[0, [[0, 'Not available']]]];
-                            // this.parsed[index] = [['00:00', 'Not available']];
                         }
+
+                        // 渲染歌词并更新显示
                         this.container.innerHTML = tplLrc({
                             lyrics: this.parsed[index],
                         });
@@ -91,16 +131,23 @@ class Lrc {
                         this.current = this.parsed[index];
                     }
                 };
+
+                // 发起请求
                 const apiurl = this.player.list.audios[index].lrc;
                 xhr.open('get', apiurl, true);
                 xhr.send(null);
             }
         }
 
+        // 渲染歌词到容器
         this.container.innerHTML = tplLrc({
             lyrics: this.parsed[index],
         });
+
+        // 更新当前歌词引用
         this.current = this.parsed[index];
+
+        // 初始化歌词显示位置
         this.update(0);
     }
 
@@ -244,10 +291,19 @@ class Lrc {
         return lrc;
     }
 
+    /**
+     * 移除指定索引的歌词
+     * 当歌曲从播放列表移除时调用
+     *
+     * @param {Number} index - 歌曲索引
+     */
     remove(index) {
         this.parsed.splice(index, 1);
     }
 
+    /**
+     * 清空所有歌词
+     */
     clear() {
         this.parsed = [];
         this.container.innerHTML = '';
